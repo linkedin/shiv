@@ -101,7 +101,7 @@ class TestCLI:
         # assert we got the correct reason
         assert DISALLOWED_PIP_ARGS.format(arg=arg, reason=reason) in result.output
 
-    @pytest.mark.parametrize("compile_option", [["--compile-pyc"], ["--build-id", "42424242"], []])
+    @pytest.mark.parametrize("compile_option", [["--compile-pyc"], ["--compile-pyc", "--compile-workers", "2"], ["--build-id", "42424242"], []])
     @pytest.mark.parametrize("force", ["yes", "no"])
     def test_hello_world(self, runner, info_runner, shiv_root, package_location, compile_option, force):
         output_file = shiv_root / "test.pyz"
