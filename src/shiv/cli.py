@@ -123,6 +123,12 @@ def copytree(src: Path, dst: Path) -> None:
     help="Whether or not to compile pyc files during initial bootstrap.",
 )
 @click.option(
+    "--compile-workers",
+    type=click.IntRange(min=0),
+    default=0,
+    help="The number of workers to use when compiling pyc files (0 for default).",
+)
+@click.option(
     "--extend-pythonpath",
     "-E",
     is_flag=True,
@@ -165,6 +171,7 @@ def main(
     build_id: Optional[str],
     compressed: bool,
     compile_pyc: bool,
+    compile_workers: int,
     extend_pythonpath: bool,
     reproducible: bool,
     no_modify: bool,
@@ -253,6 +260,7 @@ def main(
             entry_point=entry_point,
             script=console_script,
             compile_pyc=compile_pyc,
+            compile_workers=compile_workers,
             extend_pythonpath=extend_pythonpath,
             shiv_version=__version__,
             no_modify=no_modify,

@@ -183,6 +183,13 @@ class TestEnvironment:
         with env_var("SHIV_COMPILE_WORKERS", "one bazillion"):
             assert env.compile_workers == 0
 
+        env_with_workers = Environment(now, version, compile_workers=2)
+        assert env_with_workers.compile_workers == min(2, getattr(os, "process_cpu_count", os.cpu_count)() or 2)
+        with env_var("SHIV_COMPILE_WORKERS", "1"):
+            assert env_with_workers.compile_workers == 1
+        with env_var("SHIV_COMPILE_WORKERS", "999999"):
+            assert env_with_workers.compile_workers == (getattr(os, "process_cpu_count", os.cpu_count)() or 999999)
+
         assert env.prepend_pythonpath is None
         with env_var(Environment.PREPEND_PYTHONPATH, "/path/to/other_package"):
             assert env.prepend_pythonpath == "/path/to/other_package"
@@ -190,7 +197,7 @@ class TestEnvironment:
     def test_roundtrip(self):
         now = str(datetime.now())
         version = "0.0.1"
-        env = Environment(now, version)
+        env = Environment(now, version, compile_workers=2)
         env_as_json = env.to_json()
         env_from_json = Environment.from_json(env_as_json)
         assert env.__dict__ == env_from_json.__dict__

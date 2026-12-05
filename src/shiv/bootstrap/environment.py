@@ -32,6 +32,7 @@ class Environment:
         always_write_cache: bool = False,
         build_id: Optional[str] = None,
         compile_pyc: bool = True,
+        compile_workers: int = 0,
         entry_point: Optional[str] = None,
         extend_pythonpath: bool = False,
         prepend_pythonpath: Optional[str] = None,
@@ -54,6 +55,7 @@ class Environment:
         # properties
         self._entry_point: Optional[str] = entry_point
         self._compile_pyc: bool = compile_pyc
+        self._compile_workers: int = compile_workers
         self._extend_pythonpath: bool = extend_pythonpath
         self._prepend_pythonpath: Optional[str] = prepend_pythonpath
         self._root: Optional[str] = root
@@ -106,6 +108,11 @@ class Environment:
     @property
     def compile_workers(self) -> int:
         try:
-            return int(os.environ.get(self.COMPILE_WORKERS, 0))
+            workers = int(os.environ.get(self.COMPILE_WORKERS, self._compile_workers))
         except ValueError:
-            return 0
+            workers = self._compile_workers
+        if workers > 0:
+            cpu_count = getattr(os, "process_cpu_count", os.cpu_count)()
+            if cpu_count:
+                return min(workers, cpu_count)
+        return workers
