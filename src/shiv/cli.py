@@ -40,6 +40,9 @@ def find_entry_point(site_packages_dirs: List[Path], console_script: str) -> str
     """
 
     config_parser = ConfigParser()
+    # entry point names are case-sensitive; the default lowercases them, which raises DuplicateOptionError
+    # for names that differ only by case (e.g. "conntrack" and "Conntrack")
+    config_parser.optionxform = str  # type: ignore
 
     for site_packages in site_packages_dirs:
         # noinspection PyTypeChecker
